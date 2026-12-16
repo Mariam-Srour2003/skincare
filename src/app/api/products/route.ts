@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { ProductCategory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/api";
+import { parseBody, requireUser } from "@/lib/api";
 import { productSchema } from "@/lib/validators/product";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
+import { productDataFromInput } from "@/lib/products";
 
 export async function GET(req: Request) {
   const auth = await requireUser();
@@ -12,27 +13,17 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q")?.trim() || "";
   const categoryParam = searchParams.get("category");
-  const category =
-    categoryParam && PRODUCT_CATEGORIES.includes(categoryParam as (typeof PRODUCT_CATEGORIES)[number])
-      ? (categoryParam as ProductCategory)
-      : undefined;
+  const category = PRODUCT_CATEGORIES.includes(categoryParam as ProductCategory) ? (categoryParam as ProductCategory) : undefined;
   const active = searchParams.get("active");
+  const includeArchived = searchParams.get("archived") === "true";
 
   const products = await prisma.product.findMany({
     where: {
       userId: auth.user.id,
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q } },
-              { brand: { contains: q } },
-              { notes: { contains: q } },
-            ],
-          }
-        : {}),
+      ...(includeArchived ? {} : { archivedAt: null }),
+      ...(q ? { OR: [{ name: { contains: q } }, { brand: { contains: q } }, { notes: { contains: q } }, { ingredients: { contains: q } }] } : {}),
       ...(category ? { category } : {}),
-      ...(active === "true" ? { isActive: true } : {}),
-      ...(active === "false" ? { isActive: false } : {}),
+      ...(active === "true" ? { isActive: true } : active === "false" ? { isActive: false } : {}),
     },
     orderBy: { createdAt: "desc" },
   });
@@ -44,19 +35,25 @@ export async function POST(req: Request) {
   const auth = await requireUser();
   if (!auth.user) return auth.response;
 
-  const body = await req.json();
-  const parsed = productSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid product" }, { status: 400 });
-  }
+  const { data, response } = await parseBody(req, productSchema);
+  if (!data) return response;
 
+  const mapped = productDataFromInput({ ...data, ingredients: data.ingredients ?? null });
   const product = await prisma.product.create({
     data: {
-      ...parsed.data,
+      name: data.name,
+      brand: data.brand,
+      category: data.category,
+      timeOfUse: data.timeOfUse,
+      notes: data.notes ?? null,
+      imageUrl: data.imageUrl ?? null,
+      isActive: data.isActive ?? true,
+      ingredients: data.ingredients ?? null,
+      actives: mapped.actives as string[],
+      openedAt: (mapped.openedAt as Date | null | undefined) ?? null,
+      expiresAt: (mapped.expiresAt as Date | null | undefined) ?? null,
+      paoMonths: data.paoMonths ?? null,
       userId: auth.user.id,
-      notes: parsed.data.notes || null,
-      imageUrl: parsed.data.imageUrl || null,
-      isActive: parsed.data.isActive ?? true,
     },
   });
 

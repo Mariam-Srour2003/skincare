@@ -4,6 +4,26 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
 const TOKEN_NAME = "skincare_session";
+
+const sessionUserSelect = {
+  id: true,
+  email: true,
+  name: true,
+  createdAt: true,
+  timezone: true,
+  morningReminder: true,
+  nightReminder: true,
+} as const;
+
+export type SessionUser = {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: Date;
+  timezone: string;
+  morningReminder: string | null;
+  nightReminder: string | null;
+};
 const TOKEN_EXPIRY = "7d";
 
 function getSecret() {
@@ -54,7 +74,7 @@ export async function clearSessionCookie() {
   cookieStore.delete(TOKEN_NAME);
 }
 
-export async function getSessionUser() {
+export async function getSessionUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(TOKEN_NAME)?.value;
   if (!token) return null;
@@ -65,7 +85,7 @@ export async function getSessionUser() {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, createdAt: true },
+      select: sessionUserSelect,
     });
 
     return user;

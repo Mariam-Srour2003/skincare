@@ -1,32 +1,36 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, hashPassword, setSessionCookie } from "@/lib/auth";
+import { parseBody } from "@/lib/api";
+import { isValidTimezone } from "@/lib/dates";
 import { registerSchema } from "@/lib/validators/auth";
 
 export async function POST(req: Request) {
-  const body = await req.json();
-  const parsed = registerSchema.safeParse(body);
+  const { data, response } = await parseBody(req, registerSchema);
+  if (!data) return response;
 
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
-  }
-
-  const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+  const existing = await prisma.user.findUnique({ where: { email: data.email } });
   if (existing) {
-    return NextResponse.json({ error: "Email is already registered" }, { status: 409 });
+    return NextResponse.json({ error: "An account with this email already exists. Try signing in." }, { status: 409 });
   }
 
-  const passwordHash = await hashPassword(parsed.data.password);
-  const user = await prisma.user.create({
-    data: {
-      name: parsed.data.name,
-      email: parsed.data.email,
-      passwordHash,
-    },
-  });
+  try {
+    const user = await prisma.user.create({
+      data: {
+        name: data.name,
+        email: data.email,
+        passwordHash: await hashPassword(data.password),
+        timezone: isValidTimezone(data.timezone) ? data.timezone : "UTC",
+      },
+    });
 
-  const token = await createSessionToken({ sub: user.id, email: user.email });
-  await setSessionCookie(token);
-
-  return NextResponse.json({ id: user.id, name: user.name, email: user.email }, { status: 201 });
+    await setSessionCookie(await createSessionToken({ sub: user.id, email: user.email }));
+    return NextResponse.json({ id: user.id, name: user.name, email: user.email }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "An account with this email already exists. Try signing in." }, { status: 409 });
+    }
+    throw error;
+  }
 }
