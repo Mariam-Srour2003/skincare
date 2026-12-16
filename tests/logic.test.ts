@@ -116,3 +116,20 @@ test("reminder calendar has daily alarms in the user's timezone", () => {
   assert.equal((ics.match(/BEGIN:VALARM/g) ?? []).length, 2);
   assert.ok(ics.includes("\r\n"));
 });
+
+import { productPatchSchema, productSchema } from "../src/lib/validators/product";
+
+test("partial product update leaves unsent fields untouched", () => {
+  const parsed = productPatchSchema.parse({ isActive: true });
+  assert.deepEqual(parsed, { isActive: true });
+  const cleared = productPatchSchema.parse({ notes: "", paoMonths: null, imageUrl: "" });
+  assert.equal(cleared.notes, null);
+  assert.equal(cleared.paoMonths, null);
+  assert.equal(cleared.imageUrl, null);
+});
+
+test("product validation", () => {
+  assert.equal(productSchema.safeParse({ name: "Gel", brand: "B", category: "OTHER", timeOfUse: "BOTH", imageUrl: "javascript:alert(1)" }).success, false);
+  assert.equal(productSchema.safeParse({ name: "Gel", brand: "B", category: "OTHER", timeOfUse: "BOTH", openedAt: "2026-05-01", expiresAt: "2026-01-01" }).success, false);
+  assert.equal(productSchema.safeParse({ name: "Gel", brand: "B", category: "OTHER", timeOfUse: "BOTH", openedAt: "", expiresAt: "" }).success, true);
+});

@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (!auth.user) return auth.response;
 
   const { data, response } = await parseBody(req, changePasswordSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: auth.user.id } });
   if (!(await verifyPassword(data.currentPassword, user.passwordHash))) {

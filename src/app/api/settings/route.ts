@@ -8,7 +8,7 @@ export async function PATCH(req: Request) {
   if (!auth.user) return auth.response;
 
   const { data, response } = await parseBody(req, settingsSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const user = await prisma.user.update({
     where: { id: auth.user.id },

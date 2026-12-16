@@ -10,10 +10,10 @@ export async function POST(req: Request, context: { params: Promise<{ date: stri
   if (!auth.user) return auth.response;
 
   const resolved = resolveDateParam((await context.params).date, auth.user);
-  if (!resolved.key) return resolved.response;
+  if (resolved.response) return resolved.response;
 
   const { data, response } = await parseBody(req, bulkCompleteSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const log = await ensureDailyLog(auth.user.id, resolved.key, resolved.today);
   const updated = await prisma.dailyLogItem.updateMany({

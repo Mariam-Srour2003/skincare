@@ -1,6 +1,7 @@
 import type { DayOfWeek, RoutinePeriod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DAY_LABELS } from "@/lib/constants";
+import { effectiveExpiry, parseActives } from "@/lib/skincare";
 
 export const routineInclude = {
   days: true,
@@ -56,4 +57,33 @@ export async function validateRoutine(userId: string, input: RoutineInput, exclu
     }
   }
   return null;
+}
+
+/** Data the routine form needs: the user's products (with actives/expiry) and which days are taken. */
+export async function getRoutineFormData(userId: string, excludeRoutineId?: string) {
+  const [products, routines] = await Promise.all([
+    prisma.product.findMany({ where: { userId }, orderBy: { name: "asc" } }),
+    prisma.routine.findMany({
+      where: { userId, archivedAt: null, isDefault: false, ...(excludeRoutineId ? { id: { not: excludeRoutineId } } : {}) },
+      include: { days: true },
+    }),
+  ]);
+
+  const takenDays: Record<RoutinePeriod, Partial<Record<DayOfWeek, string>>> = { MORNING: {}, NIGHT: {} };
+  for (const r of routines) for (const d of r.days) takenDays[r.period][d.dayOfWeek] = r.name;
+
+  return {
+    takenDays,
+    products: products.map((p) => ({
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      category: p.category,
+      timeOfUse: p.timeOfUse,
+      isActive: p.isActive,
+      archived: !!p.archivedAt,
+      actives: parseActives(p.actives),
+      expiresOn: effectiveExpiry(p),
+    })),
+  };
 }

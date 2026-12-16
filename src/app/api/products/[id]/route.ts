@@ -28,7 +28,7 @@ export async function PATCH(req: Request, context: Ctx) {
   if (!product) return notFound("Product not found");
 
   const { data, response } = await parseBody(req, productPatchSchema);
-  if (!data) return response;
+  if (response) return response;
 
   // Guard the dates-in-order rule against the stored values too (partial updates).
   const opened = data.openedAt !== undefined ? data.openedAt : product.openedAt?.toISOString().slice(0, 10) ?? null;

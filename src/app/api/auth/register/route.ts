@@ -8,7 +8,7 @@ import { registerSchema } from "@/lib/validators/auth";
 
 export async function POST(req: Request) {
   const { data, response } = await parseBody(req, registerSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const existing = await prisma.user.findUnique({ where: { email: data.email } });
   if (existing) {

@@ -37,9 +37,8 @@ export async function parseBody<T>(
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    const field = issue?.path?.length ? `${issue.path.join(".")}: ` : "";
-    return { data: null, response: badRequest(`${field}${issue?.message ?? "Invalid input"}`) };
+    // Messages in the validators are written for people, so send them as-is.
+    return { data: null, response: badRequest(parsed.error.issues[0]?.message ?? "Please check the form and try again.") };
   }
   return { data: parsed.data, response: null };
 }

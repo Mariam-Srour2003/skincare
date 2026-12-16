@@ -15,7 +15,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
   if (!routine) return notFound("Routine not found");
 
   const { data, response } = await parseBody(req, reorderRoutineItemsSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const current = new Set(routine.items.map((i) => i.id));
   const sameSet = data.itemIds.length === current.size && new Set(data.itemIds).size === current.size && data.itemIds.every((i) => current.has(i));

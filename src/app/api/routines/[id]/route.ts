@@ -33,7 +33,7 @@ export async function PATCH(req: Request, context: Ctx) {
   if (!existing) return notFound("Routine not found — it may have been edited in another tab. Refresh and try again.");
 
   const { data, response } = await parseBody(req, routineSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const error = await validateRoutine(auth.user.id, data, existing.id);
   if (error) return NextResponse.json({ error }, { status: 409 });

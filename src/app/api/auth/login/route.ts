@@ -10,7 +10,7 @@ const schema = loginSchema.extend({ timezone: z.string().max(64).optional() });
 
 export async function POST(req: Request) {
   const { data, response } = await parseBody(req, schema);
-  if (!data) return response;
+  if (response) return response;
 
   const user = await prisma.user.findUnique({ where: { email: data.email } });
   // Same message for unknown email and wrong password, so accounts can't be enumerated.

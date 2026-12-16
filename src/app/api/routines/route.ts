@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (!auth.user) return auth.response;
 
   const { data, response } = await parseBody(req, routineSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const error = await validateRoutine(auth.user.id, data);
   if (error) return NextResponse.json({ error }, { status: 409 });

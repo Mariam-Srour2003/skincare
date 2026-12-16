@@ -13,7 +13,7 @@ export async function GET(_: Request, context: Ctx) {
   if (!auth.user) return auth.response;
 
   const resolved = resolveDateParam((await context.params).date, auth.user, { allowFuture: true });
-  if (!resolved.key) return resolved.response;
+  if (resolved.response) return resolved.response;
 
   const log = await getDailyLogWithItems(auth.user.id, resolved.key, resolved.today);
   return NextResponse.json(log);
@@ -25,10 +25,10 @@ export async function PATCH(req: Request, context: Ctx) {
   if (!auth.user) return auth.response;
 
   const resolved = resolveDateParam((await context.params).date, auth.user);
-  if (!resolved.key) return resolved.response;
+  if (resolved.response) return resolved.response;
 
   const { data, response } = await parseBody(req, journalSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const fields = {
     ...(data.note !== undefined ? { note: data.note?.trim() || null } : {}),

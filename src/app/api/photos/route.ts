@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   }
 
   const resolved = resolveDateParam(String(form.get("date") ?? ""), auth.user);
-  if (!resolved.key) return resolved.response;
+  if (resolved.response) return resolved.response;
 
   const angleRaw = String(form.get("angle") ?? "FRONT");
   const angle = (ANGLES as string[]).includes(angleRaw) ? (angleRaw as PhotoAngle) : PhotoAngle.FRONT;

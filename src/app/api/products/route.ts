@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   if (!auth.user) return auth.response;
 
   const { data, response } = await parseBody(req, productSchema);
-  if (!data) return response;
+  if (response) return response;
 
   const mapped = productDataFromInput({ ...data, ingredients: data.ingredients ?? null });
   const product = await prisma.product.create({

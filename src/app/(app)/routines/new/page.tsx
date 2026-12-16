@@ -1,17 +1,25 @@
 import { getSessionUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { todayKey } from "@/lib/dates";
+import { getRoutineFormData } from "@/lib/routines";
 import { RoutineForm } from "@/components/routines/routine-form";
+import { PageHeader } from "@/components/ui/page-header";
 
-export default async function NewRoutinePage() {
+export default async function NewRoutinePage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const user = await getSessionUser();
   if (!user) return null;
 
-  const products = await prisma.product.findMany({ where: { userId: user.id }, orderBy: { name: "asc" } });
+  const { products, takenDays } = await getRoutineFormData(user.id);
+  const period = (await searchParams).period === "NIGHT" ? "NIGHT" : "MORNING";
 
   return (
-    <section className="space-y-4">
-      <h1 className="section-title text-3xl">Create Routine</h1>
-      <RoutineForm products={products} />
+    <section className="mx-auto max-w-3xl space-y-4">
+      <PageHeader title="New routine" subtitle="Pick the products and the order you use them." />
+      <RoutineForm
+        products={products}
+        today={todayKey(user.timezone)}
+        takenDays={takenDays}
+        initial={{ name: "", period, isDefault: false, daysOfWeek: [], items: [{ productId: "", instructions: null }] }}
+      />
     </section>
   );
 }

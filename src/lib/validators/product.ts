@@ -15,7 +15,8 @@ const optionalText = (max: number) =>
     .max(max)
     .nullable()
     .optional()
-    .transform((v) => (v && v.trim() ? v.trim() : null));
+    // undefined stays undefined (field not sent = leave it alone on PATCH); "" -> null clears it.
+    .transform((v) => (v === undefined ? undefined : v && v.trim() ? v.trim() : null));
 
 export const productBaseSchema = z.object({
     name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
@@ -29,7 +30,7 @@ export const productBaseSchema = z.object({
       .refine((v) => v === "" || v.startsWith("/uploads/") || /^https?:\/\//.test(v), "Invalid image URL")
       .nullable()
       .optional()
-      .transform((v) => (v ? v : null)),
+      .transform((v) => (v === undefined ? undefined : v ? v : null)),
     isActive: z.boolean().optional(),
     ingredients: optionalText(10000),
     actives: z.array(z.enum(ACTIVES)).max(ACTIVES.length).optional(),
@@ -37,7 +38,7 @@ export const productBaseSchema = z.object({
     paoMonths: z
       .union([z.number().int().min(1).max(120), z.nan(), z.null()])
       .optional()
-      .transform((v) => (typeof v === "number" && !Number.isNaN(v) ? v : null)),
+      .transform((v) => (v === undefined ? undefined : typeof v === "number" && !Number.isNaN(v) ? v : null)),
     expiresAt: dateKey,
 });
 
