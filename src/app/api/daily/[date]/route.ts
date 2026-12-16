@@ -1,54 +1,53 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/api";
+import { Prisma } from "@prisma/client";
+import { parseBody, requireUser, resolveDateParam } from "@/lib/api";
 import { getDailyLogWithItems, getDayOfWeek } from "@/lib/daily-log";
+import { parseDateKey } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
-import { dailyNoteSchema } from "@/lib/validators/daily";
+import { journalSchema } from "@/lib/validators/daily";
 
-function parseDate(dateParam: string) {
-  const date = new Date(`${dateParam}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) throw new Error("Invalid date");
-  return date;
-}
+type Ctx = { params: Promise<{ date: string }> };
 
-export async function GET(_: Request, context: { params: Promise<{ date: string }> }) {
+export async function GET(_: Request, context: Ctx) {
   const auth = await requireUser();
   if (!auth.user) return auth.response;
 
-  try {
-    const { date } = await context.params;
-    const log = await getDailyLogWithItems(auth.user.id, parseDate(date));
-    return NextResponse.json(log);
-  } catch {
-    return NextResponse.json({ error: "Invalid date" }, { status: 400 });
-  }
+  const resolved = resolveDateParam((await context.params).date, auth.user, { allowFuture: true });
+  if (resolved.response) return resolved.response;
+
+  const log = await getDailyLogWithItems(auth.user.id, resolved.key, resolved.today);
+  return NextResponse.json(log);
 }
 
-export async function PATCH(req: Request, context: { params: Promise<{ date: string }> }) {
+/** Saves the skin journal for a day (note, ratings, sleep, water, concerns). Partial updates allowed. */
+export async function PATCH(req: Request, context: Ctx) {
   const auth = await requireUser();
   if (!auth.user) return auth.response;
 
-  try {
-    const { date } = await context.params;
-    const parsedDate = parseDate(date);
-    const body = await req.json();
-    const parsed = dailyNoteSchema.safeParse(body);
-    if (!parsed.success) return NextResponse.json({ error: "Invalid note" }, { status: 400 });
+  const resolved = resolveDateParam((await context.params).date, auth.user);
+  if (resolved.response) return resolved.response;
 
-    const updated = await prisma.dailyLog.upsert({
-      where: { userId_date: { userId: auth.user.id, date: parsedDate } },
-      create: {
-        userId: auth.user.id,
-        date: parsedDate,
-        dayOfWeek: getDayOfWeek(parsedDate),
-        note: parsed.data.note || null,
-      },
-      update: {
-        note: parsed.data.note || null,
-      },
-    });
+  const { data, response } = await parseBody(req, journalSchema);
+  if (response) return response;
 
-    return NextResponse.json(updated);
-  } catch {
-    return NextResponse.json({ error: "Invalid date" }, { status: 400 });
-  }
+  const fields = {
+    ...(data.note !== undefined ? { note: data.note?.trim() || null } : {}),
+    ...(data.skinRating !== undefined ? { skinRating: data.skinRating } : {}),
+    ...(data.mood !== undefined ? { mood: data.mood } : {}),
+    ...(data.stress !== undefined ? { stress: data.stress } : {}),
+    ...(data.sleepHours !== undefined ? { sleepHours: data.sleepHours } : {}),
+    ...(data.waterGlasses !== undefined ? { waterGlasses: data.waterGlasses } : {}),
+    ...(data.concerns !== undefined
+      ? { concerns: data.concerns?.length ? data.concerns : Prisma.DbNull }
+      : {}),
+  };
+
+  const date = parseDateKey(resolved.key)!;
+  const updated = await prisma.dailyLog.upsert({
+    where: { userId_date: { userId: auth.user.id, date } },
+    create: { userId: auth.user.id, date, dayOfWeek: getDayOfWeek(resolved.key), ...fields },
+    update: fields,
+  });
+
+  return NextResponse.json(updated);
 }

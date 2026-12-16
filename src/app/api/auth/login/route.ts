@@ -1,28 +1,29 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { parseBody } from "@/lib/api";
+import { isValidTimezone } from "@/lib/dates";
 import { loginSchema } from "@/lib/validators/auth";
 
+const schema = loginSchema.extend({ timezone: z.string().max(64).optional() });
+
 export async function POST(req: Request) {
-  const body = await req.json();
-  const parsed = loginSchema.safeParse(body);
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
 
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid credentials" }, { status: 400 });
+  const user = await prisma.user.findUnique({ where: { email: data.email } });
+  // Same message for unknown email and wrong password, so accounts can't be enumerated.
+  const ok = user ? await verifyPassword(data.password, user.passwordHash) : false;
+  if (!user || !ok) {
+    return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
   }
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-  if (!user) {
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+  // First login on an account created before timezones existed: adopt the browser's timezone.
+  if (user.timezone === "UTC" && isValidTimezone(data.timezone) && data.timezone !== "UTC") {
+    await prisma.user.update({ where: { id: user.id }, data: { timezone: data.timezone } });
   }
 
-  const ok = await verifyPassword(parsed.data.password, user.passwordHash);
-  if (!ok) {
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-  }
-
-  const token = await createSessionToken({ sub: user.id, email: user.email });
-  await setSessionCookie(token);
-
+  await setSessionCookie(await createSessionToken({ sub: user.id, email: user.email }));
   return NextResponse.json({ id: user.id, name: user.name, email: user.email });
 }

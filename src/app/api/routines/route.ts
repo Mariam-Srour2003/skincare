@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/api";
+import { parseBody, requireUser } from "@/lib/api";
 import { routineSchema } from "@/lib/validators/routine";
+import { routineInclude, validateRoutine } from "@/lib/routines";
 
 export async function GET() {
   const auth = await requireUser();
@@ -9,16 +10,9 @@ export async function GET() {
 
   const routines = await prisma.routine.findMany({
     where: { userId: auth.user.id, archivedAt: null },
-    include: {
-      days: true,
-      items: {
-        include: { product: true },
-        orderBy: { displayOrder: "asc" },
-      },
-    },
+    include: routineInclude,
     orderBy: [{ period: "asc" }, { createdAt: "desc" }],
   });
-
   return NextResponse.json(routines);
 }
 
@@ -26,37 +20,29 @@ export async function POST(req: Request) {
   const auth = await requireUser();
   if (!auth.user) return auth.response;
 
-  const body = await req.json();
-  const parsed = routineSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid routine" }, { status: 400 });
-  }
+  const { data, response } = await parseBody(req, routineSchema);
+  if (response) return response;
+
+  const error = await validateRoutine(auth.user.id, data);
+  if (error) return NextResponse.json({ error }, { status: 409 });
 
   const routine = await prisma.routine.create({
     data: {
       userId: auth.user.id,
       createdById: auth.user.id,
-      name: parsed.data.name,
-      period: parsed.data.period,
-      isDefault: parsed.data.isDefault ?? false,
-      days: {
-        create: parsed.data.daysOfWeek.map((dayOfWeek) => ({ dayOfWeek })),
-      },
+      name: data.name,
+      period: data.period,
+      isDefault: data.isDefault ?? false,
+      days: { create: data.isDefault ? [] : data.daysOfWeek.map((dayOfWeek) => ({ dayOfWeek })) },
       items: {
-        create: parsed.data.items.map((item, index) => ({
+        create: data.items.map((item, index) => ({
           productId: item.productId,
           displayOrder: index + 1,
-          instructions: item.instructions || null,
+          instructions: item.instructions?.trim() || null,
         })),
       },
     },
-    include: {
-      days: true,
-      items: {
-        include: { product: true },
-        orderBy: { displayOrder: "asc" },
-      },
-    },
+    include: routineInclude,
   });
 
   return NextResponse.json(routine, { status: 201 });

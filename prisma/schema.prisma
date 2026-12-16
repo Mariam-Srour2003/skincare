@@ -43,12 +43,18 @@ model User {
   email        String     @unique
   name         String
   passwordHash String
+  /// IANA timezone (e.g. "Asia/Beirut"). Used to decide what "today" is.
+  timezone        String  @default("UTC")
+  /// Reminder times in HH:mm (local to `timezone`). Null = no reminder.
+  morningReminder String?
+  nightReminder   String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
   products      Product[]
   routines      Routine[]
   dailyLogs     DailyLog[]
+  photos        ProgressPhoto[]
   routineShares Routine[]  @relation("RoutineCreatedBy")
 }
 
@@ -62,6 +68,16 @@ model Product {
   notes      String?         @db.Text
   imageUrl   String?
   isActive   Boolean         @default(true)
+  /// Full INCI / ingredient list as pasted by the user.
+  ingredients String?        @db.Text
+  /// Array of active tags (e.g. ["RETINOID","NIACINAMIDE"]) used for conflict checks.
+  actives     Json?
+  openedAt    DateTime?      @db.Date
+  /// Period-after-opening in months (the little open-jar symbol, e.g. 12M).
+  paoMonths   Int?
+  expiresAt   DateTime?      @db.Date
+  /// Set when a product with history is "deleted": hidden but kept so past logs stay intact.
+  archivedAt  DateTime?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
@@ -128,6 +144,14 @@ model DailyLog {
   date        DateTime
   dayOfWeek   DayOfWeek
   note        String?       @db.Text
+  /// Skin journal (all optional, 1-5 scales).
+  skinRating   Int?
+  mood         Int?
+  stress       Int?
+  sleepHours   Float?
+  waterGlasses Int?
+  /// Array of concern tags, e.g. ["BREAKOUT","DRYNESS"].
+  concerns     Json?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -145,8 +169,10 @@ model DailyLogItem {
   routinePeriod   RoutinePeriod
   routineName     String
   plannedOrder    Int
-  plannedNote     String?
+  plannedNote     String?       @db.Text
   completed       Boolean       @default(false)
+  /// User deliberately skipped this step (e.g. skin irritated). Not counted as missed.
+  skipped         Boolean       @default(false)
   completedAt     DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -157,4 +183,26 @@ model DailyLogItem {
   @@unique([dailyLogId, productId, routinePeriod])
   @@index([dailyLogId])
   @@index([productId])
+}
+
+enum PhotoAngle {
+  FRONT
+  LEFT
+  RIGHT
+  OTHER
+}
+
+model ProgressPhoto {
+  id        String     @id @default(cuid())
+  userId    String
+  date      DateTime   @db.Date
+  angle     PhotoAngle @default(FRONT)
+  /// Path inside the private storage dir (not publicly served).
+  filePath  String
+  note      String?    @db.Text
+  createdAt DateTime   @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
 }

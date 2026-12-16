@@ -6,5 +6,9 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  return <AppShell userName={user.name}>{children}</AppShell>;
+  return (
+    <AppShell userName={user.name} timezone={user.timezone}>
+      {children}
+    </AppShell>
+  );
 }
