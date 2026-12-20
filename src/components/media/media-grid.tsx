@@ -68,7 +68,7 @@ export function MediaGrid({ items, today, showDate = false }: { items: MediaItem
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <li key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="aspect-[3/4] bg-surface-2">
+          <div className="relative aspect-[3/4] overflow-hidden bg-surface-2 [&>*]:absolute [&>*]:inset-0">
             <MediaTile item={item} />
           </div>
           <div className="space-y-1 p-3">

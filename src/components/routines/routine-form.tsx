@@ -78,7 +78,9 @@ function StepRow({
   onChange,
   onRemove,
   onMove,
+  showErrors,
 }: {
+  showErrors: boolean;
   step: Step;
   index: number;
   count: number;
@@ -123,7 +125,7 @@ function StepRow({
             aria-label={`Product for step ${index + 1}`}
             value={step.productId}
             onChange={(e) => onChange({ productId: e.target.value })}
-            aria-invalid={!step.productId}
+            aria-invalid={showErrors && !step.productId}
           >
             <option value="">Choose a product</option>
             <optgroup label={period === "MORNING" ? "For mornings" : "For nights"}>
@@ -194,15 +196,18 @@ export function RoutineForm({
   products,
   initial,
   routineId,
+  defaults = {},
 }: {
   products: RoutineProduct[];
   initial?: RoutineInitial;
   routineId?: string;
+  /** Names of the current everyday routines, by period (excluding this one). */
+  defaults?: Partial<Record<Period, string>>;
 }) {
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
   const [period, setPeriod] = useState<Period>(initial?.period ?? "MORNING");
-  const [isDefault, setIsDefault] = useState(initial?.isDefault ?? !initial);
+  const [isDefault, setIsDefault] = useState(initial?.isDefault ?? !defaults.MORNING);
   const [days, setDays] = useState<Day[]>(initial?.daysOfWeek ?? []);
   const [steps, setSteps] = useState<Step[]>(
     initial?.items.length
@@ -336,6 +341,11 @@ export function RoutineForm({
                 </span>
               </label>
             </div>
+            {isDefault && defaults[period] ? (
+              <p className="mt-2 text-[13px] text-warn">
+                This replaces &ldquo;{defaults[period]}&rdquo; as your everyday {period === "MORNING" ? "morning" : "night"} routine.
+              </p>
+            ) : null}
             {!isDefault ? (
               <div className="mt-3 grid grid-cols-7 gap-1.5" role="group" aria-label="Days">
                 {DAYS_OF_WEEK.map((d) => {
@@ -382,6 +392,7 @@ export function RoutineForm({
                       index={index}
                       count={steps.length}
                       period={period}
+                      showErrors={submitted}
                       products={products}
                       onChange={(patch) => setSteps((prev) => prev.map((s) => (s.key === step.key ? { ...s, ...patch } : s)))}
                       onRemove={() => setSteps((prev) => prev.filter((s) => s.key !== step.key))}

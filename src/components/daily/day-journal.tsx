@@ -156,8 +156,8 @@ export function DayJournal({ dateKey, initial }: { dateKey: string; initial: Jou
         />
       </div>
 
-      <div className="sticky bottom-24 z-10 flex items-center gap-3 md:bottom-6">
-        <Button size="lg" onClick={save} disabled={saving || !dirty} className="shadow-lg shadow-black/5">
+      <div className="flex items-center gap-3 border-t border-line pt-5">
+        <Button size="lg" onClick={save} disabled={saving || !dirty} >
           {saving ? "Saving…" : "Save journal"}
         </Button>
         {dirty ? <span className="text-sm text-muted">Unsaved changes</span> : null}

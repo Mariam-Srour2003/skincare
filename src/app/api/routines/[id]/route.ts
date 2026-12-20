@@ -46,6 +46,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       data: { archivedAt: new Date() },
     });
 
+    if (parsed.data.isDefault) {
+      // Only one everyday routine per period.
+      await tx.routine.updateMany({
+        where: { userId: auth.user.id, period: parsed.data.period, isDefault: true, archivedAt: null },
+        data: { isDefault: false },
+      });
+    }
+
     const nextRoutine = await tx.routine.create({
       data: {
         userId: existing.userId,

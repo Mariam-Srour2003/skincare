@@ -223,11 +223,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {product.routineItems.length ? (
           <ul className="mt-3 divide-y divide-line">
             {product.routineItems.map((ri) => (
-              <li key={ri.id} className="flex items-center justify-between gap-3 py-3">
+              <li key={ri.id} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <Link href={`/routines/${ri.routineId}/edit`} className="font-bold hover:underline">
                   {ri.routine.name}
                 </Link>
-                <span className="text-sm text-muted">
+                <span className="text-sm text-muted sm:text-right">
                   {PERIOD_LABELS[ri.routine.period]}, step {ri.displayOrder}
                   {ri.instructions ? ` – ${ri.instructions}` : ""}
                 </span>

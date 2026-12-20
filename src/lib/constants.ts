@@ -77,10 +77,10 @@ export const SKIN_RATING_LABELS: Record<number, string> = {
 
 export const STRESS_LABELS: Record<number, string> = {
   1: "Calm",
-  2: "Mostly calm",
-  3: "Some stress",
-  4: "Stressed",
-  5: "Overwhelmed",
+  2: "Low",
+  3: "Some",
+  4: "High",
+  5: "Very high",
 };
 
 export const RECOMMENDATION_LABELS: Record<string, string> = {

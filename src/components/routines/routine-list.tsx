@@ -55,27 +55,27 @@ export function RoutineList({ routines }: { routines: RoutineCard[] }) {
                 <Icon className={cn("mt-1 size-5 shrink-0", night ? "text-lavender" : "text-dawn-ink")} aria-hidden />
                 <div>
                   <h3 className="font-display text-xl font-bold">{r.name}</h3>
-                  <p className={cn("text-sm", night ? "text-lavender/80" : "text-dawn-ink/80")}>
-                    {r.scheduleLabel}
-                    {r.isToday ? ", on today" : ""}
-                  </p>
+                  <p className={cn("text-sm", night ? "text-lavender/80" : "text-dawn-ink/80")}>{r.scheduleLabel}</p>
+                  {r.isToday ? (
+                    <span
+                      className={cn(
+                        "mt-2 inline-block rounded-md px-2 py-0.5 text-[12px] font-bold",
+                        night ? "bg-lavender text-dusk" : "bg-dawn-ink text-dawn-soft",
+                      )}
+                    >
+                      Runs today
+                    </span>
+                  ) : null}
                 </div>
               </div>
               <div className="flex shrink-0">
-                {[
-                  { label: "Edit", icon: Pencil, href: `/routines/${r.id}/edit` },
-                ].map(({ label, icon: I, href }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    className={cn("grid size-9 place-items-center rounded-full", night ? "hover:bg-dusk-2" : "hover:bg-white/50")}
-                  >
-                    <I className="size-4" aria-hidden />
-                    <span className="sr-only">
-                      {label} {r.name}
-                    </span>
-                  </Link>
-                ))}
+                <Link
+                  href={`/routines/${r.id}/edit`}
+                  className={cn("grid size-9 place-items-center rounded-full", night ? "hover:bg-dusk-2" : "hover:bg-white/50")}
+                >
+                  <Pencil className="size-4" aria-hidden />
+                  <span className="sr-only">Edit {r.name}</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => duplicate(r)}

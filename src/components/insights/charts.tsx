@@ -130,7 +130,7 @@ export function SkinStressLines({ points }: { points: Point[] }) {
         {series.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded" style={{ background: s.color }} aria-hidden />
-            {s.label} (1 = {s.key === "skin" ? "rough" : "calm"}, 5 = {s.key === "skin" ? "glowing" : "overwhelmed"})
+            {s.label} (1 = {s.key === "skin" ? "rough" : "calm"}, 5 = {s.key === "skin" ? "glowing" : "very high"})
           </li>
         ))}
       </ul>

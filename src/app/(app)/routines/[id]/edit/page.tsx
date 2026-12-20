@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { RoutineForm } from "@/components/routines/routine-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { routineProductSelect } from "@/app/(app)/routines/product-select";
+import { getDefaultNames } from "@/lib/routines";
 
 export const metadata = { title: "Edit routine" };
 
@@ -12,12 +13,13 @@ export default async function EditRoutinePage({ params }: { params: Promise<{ id
   if (!user) return null;
 
   const { id } = await params;
-  const [products, routine] = await Promise.all([
+  const [products, routine, defaults] = await Promise.all([
     prisma.product.findMany({ where: { userId: user.id }, orderBy: { name: "asc" }, select: routineProductSelect }),
     prisma.routine.findFirst({
       where: { id, userId: user.id, archivedAt: null },
       include: { days: true, items: { orderBy: { displayOrder: "asc" } } },
     }),
+    getDefaultNames(user.id, id),
   ]);
   if (!routine) notFound();
 
@@ -27,6 +29,7 @@ export default async function EditRoutinePage({ params }: { params: Promise<{ id
       <RoutineForm
         products={products}
         routineId={routine.id}
+        defaults={defaults}
         initial={{
           name: routine.name,
           period: routine.period,

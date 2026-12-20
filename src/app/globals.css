@@ -87,8 +87,9 @@
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
 
-  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible", ui-sans-serif, sans-serif;
+  /* One family: Bricolage at text sizes for body, tighter and narrower for display. */
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -101,6 +102,8 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
+  font-optical-sizing: auto;
+  font-variation-settings: "wdth" 100;
 }
 
 /* Display type: Bricolage at a tight, slightly condensed setting. */

@@ -32,6 +32,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid routine" }, { status: 400 });
   }
 
+  if (parsed.data.isDefault) {
+    // Only one everyday routine per period.
+    await prisma.routine.updateMany({
+      where: { userId: auth.user.id, period: parsed.data.period, isDefault: true, archivedAt: null },
+      data: { isDefault: false },
+    });
+  }
+
   const routine = await prisma.routine.create({
     data: {
       userId: auth.user.id,

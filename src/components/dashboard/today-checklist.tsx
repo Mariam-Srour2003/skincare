@@ -222,13 +222,13 @@ export function TodayChecklist({
                         <span className="min-w-0 flex-1">
                           <span
                             className={cn(
-                              "block truncate font-bold",
+                              "block font-bold leading-snug",
                               item.completed && (night ? "text-lavender/60 line-through" : "text-muted line-through"),
                             )}
                           >
                             {item.product.name}
                           </span>
-                          <span className={cn("block truncate text-[13px]", night ? "text-lavender/70" : "text-muted")}>
+                          <span className={cn("mt-0.5 line-clamp-2 block text-[13px]", night ? "text-lavender/70" : "text-muted")}>
                             {item.product.brand}
                             {item.plannedNote ? ` – ${item.plannedNote}` : ""}
                           </span>

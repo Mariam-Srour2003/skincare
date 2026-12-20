@@ -190,10 +190,10 @@ export function ProductGrid({ initialProducts }: { initialProducts: ProductListI
           {filtered.map((p) => (
             <li key={p.id} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
               <Link href={`/products/${p.id}`} className="flex flex-1 flex-col">
-                <div className="aspect-[4/3] bg-surface-2">
+                <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-surface-2">
                   {p.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.imageUrl} alt="" className={cn("size-full object-cover", !p.isActive && "opacity-60 grayscale")} loading="lazy" />
+                    <img src={p.imageUrl} alt="" className={cn("absolute inset-0 size-full object-cover", !p.isActive && "opacity-60 grayscale")} loading="lazy" />
                   ) : (
                     <div className="grid size-full place-items-center text-muted">
                       <Droplet className="size-8" aria-hidden />

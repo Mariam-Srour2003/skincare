@@ -3,7 +3,7 @@ import { AlertTriangle, Camera, Flame, Plus, Trophy } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { getDailyLogWithItems } from "@/lib/daily-log";
 import { prisma } from "@/lib/prisma";
-import { addDaysToKey, formatKey, hourInTz, keyRange, keyToDate, todayKey, weekStartKey } from "@/lib/dates";
+import { addDaysToKey, formatKey, hourInTz, keyRange, keyToDate, todayKey } from "@/lib/dates";
 import { getDaySummaries, getStreaks } from "@/lib/stats";
 import { expiryInfo } from "@/lib/ingredients";
 import { TodayChecklist, type ChecklistItem } from "@/components/dashboard/today-checklist";
@@ -27,8 +27,9 @@ export default async function DashboardPage() {
 
   const today = todayKey(user.timezone);
   const hour = hourInTz(user.timezone);
-  const weekStart = weekStartKey(today);
-  const weekEnd = addDaysToKey(weekStart, 6);
+  // Rolling last 7 days, so the strip is never mostly empty on a Monday.
+  const weekStart = addDaysToKey(today, -6);
+  const weekEnd = today;
 
   const [log, summaries, streaks, productCount, routineCount, attentionProducts, todayMedia, lastMedia] = await Promise.all([
     getDailyLogWithItems(user.id, keyToDate(today), { todayKey: today }),
@@ -55,8 +56,8 @@ export default async function DashboardPage() {
     const s = summaries.get(date);
     return { date, done: s?.done ?? 0, total: s?.total ?? 0 };
   });
-  const weekTotal = week.filter((d) => d.date <= today).reduce((a, d) => a + d.total, 0);
-  const weekDone = week.filter((d) => d.date <= today).reduce((a, d) => a + d.done, 0);
+  const weekTotal = week.reduce((a, d) => a + d.total, 0);
+  const weekDone = week.reduce((a, d) => a + d.done, 0);
   const weekPercent = weekTotal ? Math.round((weekDone / weekTotal) * 100) : 0;
 
   const attention = attentionProducts
@@ -136,8 +137,8 @@ export default async function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-5 sm:p-6">
           <CardHeader
-            title="This week"
-            description={weekTotal ? `${weekPercent}% of planned steps done so far` : "Nothing tracked yet this week"}
+            title="Last 7 days"
+            description={weekTotal ? `${weekPercent}% of planned steps done` : "Nothing tracked in the last 7 days"}
           />
           <div className="mt-4">
             <WeekStrip days={week} today={today} />
