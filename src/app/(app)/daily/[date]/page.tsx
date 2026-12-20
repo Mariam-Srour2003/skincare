@@ -88,7 +88,7 @@ export default async function DailyDetailPage({ params }: { params: Promise<{ da
       ) : (
         <>
           <TodayChecklist key={date} dateKey={date} items={log!.items as unknown as ChecklistItem[]} />
-          <Card className="p-5 sm:p-6">
+          <Card id="photos" className="scroll-mt-24 p-5 sm:p-6">
             <CardHeader
               title="Photos and videos"
               description={

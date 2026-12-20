@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Flame, Plus, Trophy } from "lucide-react";
+import { AlertTriangle, Camera, Flame, Plus, Trophy } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { getDailyLogWithItems } from "@/lib/daily-log";
 import { prisma } from "@/lib/prisma";
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
   const weekStart = weekStartKey(today);
   const weekEnd = addDaysToKey(weekStart, 6);
 
-  const [log, summaries, streaks, productCount, routineCount, attentionProducts] = await Promise.all([
+  const [log, summaries, streaks, productCount, routineCount, attentionProducts, todayMedia, lastMedia] = await Promise.all([
     getDailyLogWithItems(user.id, keyToDate(today), { todayKey: today }),
     getDaySummaries(user.id, weekStart, weekEnd),
     getStreaks(user.id, today),
@@ -40,7 +40,12 @@ export default async function DashboardPage() {
       where: { userId: user.id, isActive: true, OR: [{ runningLow: true }, { paoMonths: { not: null }, openedAt: { not: null } }] },
       select: { id: true, name: true, brand: true, runningLow: true, openedAt: true, paoMonths: true },
     }),
+    prisma.progressMedia.count({ where: { userId: user.id, date: keyToDate(today) } }),
+    prisma.progressMedia.findFirst({ where: { userId: user.id }, orderBy: { date: "desc" }, select: { date: true } }),
   ]);
+  const daysSincePhoto = lastMedia
+    ? Math.round((keyToDate(today).getTime() - lastMedia.date.getTime()) / 86_400_000)
+    : null;
 
   // The live log is fresher than the summary for today (it was just synced).
   const week = keyRange(weekStart, weekEnd).map((date) => {
@@ -99,6 +104,27 @@ export default async function DashboardPage() {
             {productCount === 0 ? "Add a product" : "Create a routine"}
           </Link>
         </Card>
+      ) : null}
+
+      {todayMedia === 0 && productCount > 0 ? (
+        <Link
+          href={`/daily/${today}#photos`}
+          className="flex items-center gap-4 rounded-2xl border border-dashed border-sage/60 bg-sage-soft/40 p-4 transition-colors hover:bg-sage-soft"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sage text-white dark:text-[#0f1714]">
+            <Camera className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-bold">Add today&apos;s skin photo</span>
+            <span className="block text-sm text-muted">
+              {daysSincePhoto === null
+                ? "Your first photo is the baseline everything gets compared to."
+                : daysSincePhoto === 1
+                  ? "Your last one was yesterday. Same light and angle makes them easier to compare."
+                  : `Your last one was ${daysSincePhoto} days ago.`}
+            </span>
+          </span>
+        </Link>
       ) : null}
 
       <TodayChecklist
