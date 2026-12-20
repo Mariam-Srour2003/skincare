@@ -59,7 +59,8 @@ export async function ensureDailyLog(userId: string, inputDate: Date, options: E
 
   for (const routine of routines) {
     const routineDays = routine.days as Array<{ dayOfWeek: DayOfWeek }>;
-    if (routineDays.some((entry) => entry.dayOfWeek === dayOfWeek)) {
+    // Newest matching routine wins (routines are ordered newest first).
+    if (routineDays.some((entry) => entry.dayOfWeek === dayOfWeek) && !selectedByPeriod.has(routine.period)) {
       selectedByPeriod.set(routine.period, routine);
     }
   }
