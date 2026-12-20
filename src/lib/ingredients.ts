@@ -51,7 +51,15 @@ export type RoutineWarning = {
   detail: string;
 };
 
-type Step = { product: ProductLike & { category: string } };
+type Step = {
+  product: ProductLike & {
+    category: string;
+    frequencyPerWeek?: number | null;
+    asNeeded?: boolean;
+    recommendation?: string | null;
+    timeOfUse?: string;
+  };
+};
 
 const PAIR_RULES: Array<{ a: ActiveGroup; b: ActiveGroup; title: string; detail: string }> = [
   {
@@ -86,9 +94,33 @@ const PAIR_RULES: Array<{ a: ActiveGroup; b: ActiveGroup; title: string; detail:
   },
 ];
 
-export function checkRoutine(period: "MORNING" | "NIGHT", steps: Step[]): RoutineWarning[] {
+export function checkRoutine(period: "MORNING" | "NIGHT", steps: Step[], daysPerWeek = 7): RoutineWarning[] {
   const warnings: RoutineWarning[] = [];
   if (steps.length === 0) return warnings;
+
+  for (const { product } of steps) {
+    if (product.recommendation === "NOT_RECOMMENDED") {
+      warnings.push({
+        level: "caution",
+        title: `${product.name} is marked not recommended`,
+        detail: "You flagged this product as not recommended for you. Check whether it should be in this routine.",
+      });
+    }
+    if (product.frequencyPerWeek && product.frequencyPerWeek < daysPerWeek && !product.asNeeded) {
+      warnings.push({
+        level: "tip",
+        title: `${product.name} is meant for ${product.frequencyPerWeek} ${product.frequencyPerWeek === 1 ? "day" : "days"} a week`,
+        detail: `This routine runs ${daysPerWeek === 7 ? "every day" : `${daysPerWeek} days a week`}. A separate routine for its days keeps you on schedule.`,
+      });
+    }
+    if (product.timeOfUse && product.timeOfUse !== "BOTH" && product.timeOfUse !== period) {
+      warnings.push({
+        level: "tip",
+        title: `${product.name} is set for ${product.timeOfUse === "NIGHT" ? "night" : "morning"} use`,
+        detail: `It's in a ${period === "MORNING" ? "morning" : "night"} routine. Update the product or move it if that's intended.`,
+      });
+    }
+  }
 
   const groupsPerStep = steps.map((s) => detectGroups(s.product));
   const all = new Set(groupsPerStep.flat());
