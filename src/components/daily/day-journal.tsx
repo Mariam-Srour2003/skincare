@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -18,24 +18,12 @@ export type JournalValues = {
   sleepHours: number | null;
   waterGlasses: number | null;
   concerns: string[];
-  photoUrl: string | null;
 };
-
-export async function uploadImage(file: File) {
-  const fd = new FormData();
-  fd.append("file", file);
-  const res = await fetch("/api/upload", { method: "POST", body: fd });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Upload failed");
-  return data.url as string;
-}
 
 export function DayJournal({ dateKey, initial }: { dateKey: string; initial: JournalValues }) {
   const router = useRouter();
   const [values, setValues] = useState<JournalValues>(initial);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
 
   const set = <K extends keyof JournalValues>(key: K, value: JournalValues[K]) =>
@@ -60,18 +48,6 @@ export function DayJournal({ dateKey, initial }: { dateKey: string; initial: Jou
       toast.error((e as Error).message);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const onPhoto = async (file: File) => {
-    setUploading(true);
-    try {
-      set("photoUrl", await uploadImage(file));
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -180,43 +156,8 @@ export function DayJournal({ dateKey, initial }: { dateKey: string; initial: Jou
         />
       </div>
 
-      <div>
-        <p className="mb-2 text-sm font-bold">Progress photo</p>
-        <div className="flex flex-wrap items-end gap-4">
-          {values.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={values.photoUrl} alt="Progress photo for this day" className="size-36 rounded-2xl object-cover" />
-          ) : null}
-          <div className="flex gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              capture="user"
-              className="sr-only"
-              id="photo"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) onPhoto(f);
-              }}
-            />
-            <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>
-              <Camera aria-hidden />
-              {uploading ? "Uploading…" : values.photoUrl ? "Replace photo" : "Add photo"}
-            </Button>
-            {values.photoUrl ? (
-              <Button variant="danger-ghost" onClick={() => set("photoUrl", null)}>
-                <Trash2 aria-hidden />
-                Remove
-              </Button>
-            ) : null}
-          </div>
-        </div>
-        <p className="mt-2 text-[13px] text-muted">Same light and angle each time makes photos easier to compare.</p>
-      </div>
-
       <div className="sticky bottom-24 z-10 flex items-center gap-3 md:bottom-6">
-        <Button size="lg" onClick={save} disabled={saving || uploading || !dirty} className="shadow-lg shadow-black/5">
+        <Button size="lg" onClick={save} disabled={saving || !dirty} className="shadow-lg shadow-black/5">
           {saving ? "Saving…" : "Save journal"}
         </Button>
         {dirty ? <span className="text-sm text-muted">Unsaved changes</span> : null}

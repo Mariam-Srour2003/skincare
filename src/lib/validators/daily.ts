@@ -22,8 +22,26 @@ export const dailyEntrySchema = z.object({
   sleepHours: z.number().min(0).max(24).nullable().optional(),
   waterGlasses: z.number().int().min(0).max(30).nullable().optional(),
   concerns: z.array(z.string().max(30)).max(12).optional(),
-  photoUrl: z.string().max(300).nullable().optional(),
 });
 
 /** Kept for backwards compatibility with older clients. */
 export const dailyNoteSchema = dailyEntrySchema;
+
+export const MEDIA_AREAS = ["Full face", "Forehead", "Left cheek", "Right cheek", "Chin", "Nose", "Neck"] as const;
+
+export const mediaSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
+  kind: z.enum(["PHOTO", "VIDEO"]),
+  url: z.string().regex(/^\/uploads\/[\w-]+\.[a-z0-9]+$/, "Upload the file first"),
+  caption: z.string().max(180).optional().nullable(),
+  area: z.enum(MEDIA_AREAS).optional().nullable(),
+});
+
+export const mediaUpdateSchema = mediaSchema.pick({ caption: true, area: true }).extend({
+  date: mediaSchema.shape.date.optional(),
+});
+
+export const productNoteSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
+  body: z.string().trim().min(1, "Write a note").max(2000),
+});

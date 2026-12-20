@@ -8,6 +8,9 @@ import { addDaysToKey, formatKey, isDateKey, keyToDate, todayKey } from "@/lib/d
 import { parseConcerns } from "@/lib/stats";
 import { TodayChecklist, type ChecklistItem } from "@/components/dashboard/today-checklist";
 import { DayJournal } from "@/components/daily/day-journal";
+import { MediaUploader } from "@/components/media/media-uploader";
+import { MediaGrid, type MediaItem } from "@/components/media/media-grid";
+import { keyFromDate } from "@/lib/dates";
 import { Card, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +37,14 @@ export default async function DailyDetailPage({ params }: { params: Promise<{ da
     : await getDailyLogWithItems(user.id, keyToDate(date), { todayKey: today });
 
   const preview = future ? await previewPlanned(user.id, date) : [];
+  const media: MediaItem[] = future
+    ? []
+    : (
+        await prisma.progressMedia.findMany({
+          where: { userId: user.id, date: keyToDate(date) },
+          orderBy: { createdAt: "asc" },
+        })
+      ).map((m) => ({ ...m, date: keyFromDate(m.date) }));
 
   const navClass =
     "grid size-10 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink";
@@ -78,6 +89,24 @@ export default async function DailyDetailPage({ params }: { params: Promise<{ da
         <>
           <TodayChecklist key={date} dateKey={date} items={log!.items as unknown as ChecklistItem[]} />
           <Card className="p-5 sm:p-6">
+            <CardHeader
+              title="Photos and videos"
+              description={
+                media.length
+                  ? `${media.length} saved for this day`
+                  : "How your skin looked this day. You can add them later too."
+              }
+            />
+            {media.length ? (
+              <div className="mt-5">
+                <MediaGrid items={media} today={today} />
+              </div>
+            ) : null}
+            <div className="mt-6 border-t border-line pt-5">
+              <MediaUploader today={today} fixedDate={date} compact />
+            </div>
+          </Card>
+          <Card className="p-5 sm:p-6">
             <CardHeader title="Journal" description="How your skin and day went. Everything here is optional." />
             <div className="mt-6">
               <DayJournal
@@ -90,7 +119,6 @@ export default async function DailyDetailPage({ params }: { params: Promise<{ da
                   sleepHours: log!.sleepHours,
                   waterGlasses: log!.waterGlasses,
                   concerns: parseConcerns(log!.concerns),
-                  photoUrl: log!.photoUrl,
                 }}
               />
             </div>

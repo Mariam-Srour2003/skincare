@@ -23,6 +23,17 @@ enum TimeOfUse {
   BOTH
 }
 
+enum Recommendation {
+  RECOMMENDED
+  NOT_RECOMMENDED
+  UNSURE
+}
+
+enum MediaKind {
+  PHOTO
+  VIDEO
+}
+
 enum RoutinePeriod {
   MORNING
   NIGHT
@@ -51,6 +62,8 @@ model User {
   routines      Routine[]
   dailyLogs     DailyLog[]
   routineShares Routine[]  @relation("RoutineCreatedBy")
+  media         ProgressMedia[]
+  productNotes  ProductNote[]
 }
 
 model Product {
@@ -70,12 +83,19 @@ model Product {
   rating     Int?
   isFavorite Boolean         @default(false)
   runningLow Boolean         @default(false)
+  recommendation     Recommendation?
+  recommendationNote String?   @db.Text
+  frequencyPerWeek   Int?
+  asNeeded           Boolean   @default(false)
+  amountPerUse       String?
+  howToUse           String?   @db.Text
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   routineItems  RoutineItem[]
   dailyLogItems DailyLogItem[]
+  productNotes  ProductNote[]
 
   @@index([userId])
   @@index([category])
@@ -141,7 +161,6 @@ model DailyLog {
   sleepHours  Float?
   waterGlasses Int?
   concerns    String?
-  photoUrl    String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -171,4 +190,37 @@ model DailyLogItem {
   @@unique([dailyLogId, productId, routinePeriod])
   @@index([dailyLogId])
   @@index([productId])
+}
+
+/// A progress photo or short video for a day. Several per day are allowed,
+/// and they can be added later for days in the past.
+model ProgressMedia {
+  id        String    @id @default(cuid())
+  userId    String
+  date      DateTime
+  kind      MediaKind @default(PHOTO)
+  url       String
+  caption   String?
+  area      String?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+/// A dated note on a product, e.g. "slight purging in week 2".
+model ProductNote {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  date      DateTime
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, date])
+  @@index([userId])
 }

@@ -73,7 +73,7 @@ export function MonthView({
                   ) : (
                     <span />
                   )}
-                  {s?.photoUrl ? <Camera className="size-3 opacity-80" aria-hidden /> : null}
+                  {s?.mediaCount ? <Camera className="size-3 opacity-80" aria-hidden /> : null}
                 </span>
               </Link>
             </li>
@@ -89,7 +89,7 @@ export function MonthView({
           All steps done
         </span>
         <span className="flex items-center gap-1.5">
-          <Camera className="size-3.5" aria-hidden /> Progress photo
+          <Camera className="size-3.5" aria-hidden /> Photo or video
         </span>
       </div>
     </div>

@@ -82,3 +82,16 @@ export const STRESS_LABELS: Record<number, string> = {
   4: "Stressed",
   5: "Overwhelmed",
 };
+
+export const RECOMMENDATION_LABELS: Record<string, string> = {
+  RECOMMENDED: "Recommended",
+  NOT_RECOMMENDED: "Not recommended",
+  UNSURE: "Not sure yet",
+};
+
+export function describeFrequency(p: { frequencyPerWeek: number | null; asNeeded: boolean }) {
+  if (p.asNeeded) return "When needed";
+  if (!p.frequencyPerWeek) return null;
+  if (p.frequencyPerWeek >= 7) return "Every day";
+  return `${p.frequencyPerWeek}× a week`;
+}

@@ -41,7 +41,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ date: str
   if (v.stressLevel !== undefined) data.stressLevel = v.stressLevel;
   if (v.sleepHours !== undefined) data.sleepHours = v.sleepHours;
   if (v.waterGlasses !== undefined) data.waterGlasses = v.waterGlasses;
-  if (v.photoUrl !== undefined) data.photoUrl = v.photoUrl || null;
   if (v.concerns !== undefined) {
     const allowed = new Set<string>(CONCERN_OPTIONS.map((c) => c.value));
     const clean = v.concerns.filter((c) => allowed.has(c));
@@ -58,7 +57,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ date: str
       sleepHours: data.sleepHours as number | null | undefined,
       waterGlasses: data.waterGlasses as number | null | undefined,
       concerns: data.concerns as string | null | undefined,
-      photoUrl: data.photoUrl as string | null | undefined,
       userId: auth.user.id,
       date: parsedDate,
       dayOfWeek: getDayOfWeek(parsedDate),

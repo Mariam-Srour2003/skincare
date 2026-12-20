@@ -14,7 +14,7 @@ export type DaySummary = {
   sleepHours: number | null;
   waterGlasses: number | null;
   concerns: string[];
-  photoUrl: string | null;
+  mediaCount: number;
   note: string | null;
 };
 
@@ -31,6 +31,13 @@ export async function getDaySummaries(userId: string, startKey: string, endKey: 
     include: { items: { select: { completed: true, routinePeriod: true } } },
     orderBy: { date: "asc" },
   });
+
+  const media = await prisma.progressMedia.groupBy({
+    by: ["date"],
+    where: { userId, date: { gte: keyToDate(startKey), lte: keyToDate(endKey) } },
+    _count: { _all: true },
+  });
+  const mediaCounts = new Map(media.map((m) => [keyFromDate(m.date), m._count._all]));
 
   const map = new Map<string, DaySummary>();
   for (const log of logs) {
@@ -49,9 +56,18 @@ export async function getDaySummaries(userId: string, startKey: string, endKey: 
       sleepHours: log.sleepHours,
       waterGlasses: log.waterGlasses,
       concerns: parseConcerns(log.concerns),
-      photoUrl: log.photoUrl,
+      mediaCount: mediaCounts.get(keyFromDate(log.date)) ?? 0,
       note: log.note,
     });
+  }
+  // Days with media but no log still count for the calendar.
+  for (const [key, count] of mediaCounts) {
+    if (!map.has(key)) {
+      map.set(key, {
+        date: key, done: 0, total: 0, morningDone: 0, morningTotal: 0, nightDone: 0, nightTotal: 0,
+        skinRating: null, stressLevel: null, sleepHours: null, waterGlasses: null, concerns: [], mediaCount: count, note: null,
+      });
+    }
   }
   return map;
 }
