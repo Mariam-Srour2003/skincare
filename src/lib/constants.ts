@@ -29,3 +29,56 @@ export const DAY_LABELS: Record<string, string> = {
   SATURDAY: "Saturday",
   SUNDAY: "Sunday",
 };
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  CLEANSER: "Cleanser",
+  SERUM: "Serum",
+  MOISTURIZER: "Moisturizer",
+  SUNSCREEN: "Sunscreen",
+  TREATMENT: "Treatment",
+  TONER: "Toner",
+  OTHER: "Other",
+};
+
+export const TIME_LABELS: Record<string, string> = {
+  MORNING: "Morning",
+  NIGHT: "Night",
+  BOTH: "Morning & night",
+};
+
+export const PERIOD_LABELS: Record<string, string> = {
+  MORNING: "Morning",
+  NIGHT: "Night",
+};
+
+export const CONCERN_OPTIONS = [
+  { value: "breakouts", label: "Breakouts" },
+  { value: "dryness", label: "Dryness" },
+  { value: "oiliness", label: "Oiliness" },
+  { value: "redness", label: "Redness" },
+  { value: "irritation", label: "Irritation" },
+  { value: "flaking", label: "Flaking" },
+  { value: "dullness", label: "Dullness" },
+  { value: "dark-spots", label: "Dark spots" },
+  { value: "sensitivity", label: "Sensitivity" },
+] as const;
+
+export const CONCERN_LABELS: Record<string, string> = Object.fromEntries(
+  CONCERN_OPTIONS.map((c) => [c.value, c.label]),
+);
+
+export const SKIN_RATING_LABELS: Record<number, string> = {
+  1: "Rough",
+  2: "Not great",
+  3: "Okay",
+  4: "Good",
+  5: "Glowing",
+};
+
+export const STRESS_LABELS: Record<number, string> = {
+  1: "Calm",
+  2: "Mostly calm",
+  3: "Some stress",
+  4: "Stressed",
+  5: "Overwhelmed",
+};

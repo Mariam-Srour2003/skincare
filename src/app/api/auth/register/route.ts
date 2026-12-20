@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken, hashPassword, setSessionCookie } from "@/lib/auth";
 import { registerSchema } from "@/lib/validators/auth";
+import { isValidTimezone } from "@/lib/dates";
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
       name: parsed.data.name,
       email: parsed.data.email,
       passwordHash,
+      timezone: parsed.data.timezone && isValidTimezone(parsed.data.timezone) ? parsed.data.timezone : "UTC",
     },
   });
 

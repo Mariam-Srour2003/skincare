@@ -43,6 +43,7 @@ model User {
   email        String     @unique
   name         String
   passwordHash String
+  timezone     String     @default("UTC")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -62,6 +63,13 @@ model Product {
   notes      String?         @db.Text
   imageUrl   String?
   isActive   Boolean         @default(true)
+  keyIngredients String?     @db.Text
+  openedAt   DateTime?
+  paoMonths  Int?
+  price      Float?
+  rating     Int?
+  isFavorite Boolean         @default(false)
+  runningLow Boolean         @default(false)
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
@@ -128,6 +136,12 @@ model DailyLog {
   date        DateTime
   dayOfWeek   DayOfWeek
   note        String?       @db.Text
+  skinRating  Int?
+  stressLevel Int?
+  sleepHours  Float?
+  waterGlasses Int?
+  concerns    String?
+  photoUrl    String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 

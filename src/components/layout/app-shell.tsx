@@ -2,17 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-
-const links = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/products", label: "Products" },
-  { href: "/routines", label: "Routines" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/settings", label: "Settings" },
-];
+import { Brand } from "@/components/layout/brand";
+import { NAV_ITEMS, isActive } from "@/components/layout/nav-items";
 
 export function AppShell({ children, userName }: { children: React.ReactNode; userName: string }) {
   const pathname = usePathname();
@@ -21,61 +15,112 @@ export function AppShell({ children, userName }: { children: React.ReactNode; us
   const logout = async () => {
     const res = await fetch("/api/auth/logout", { method: "POST" });
     if (res.ok) {
-      toast.success("Logged out");
       router.push("/login");
       router.refresh();
     } else {
-      toast.error("Could not log out");
+      toast.error("Couldn't log out. Check your connection and try again.");
     }
   };
 
+  const initial = userName.trim().charAt(0).toUpperCase() || "?";
+
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-slate-50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Welcome back</p>
-            <h1 className="section-title text-xl text-slate-900">{userName}</h1>
-          </div>
-          <nav className="hidden gap-2 md:flex">
-            {links.map((link) => (
+    <div className="min-h-screen md:grid md:grid-cols-[232px_1fr]">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-paper px-4 py-6 md:flex">
+        <div className="px-2">
+          <Brand />
+        </div>
+        <nav aria-label="Main" className="mt-8 flex flex-col gap-0.5">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item.href);
+            const Icon = item.icon;
+            return (
               <Link
-                key={link.href}
-                href={link.href}
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  pathname.startsWith(link.href)
-                    ? "bg-sky-600 text-white hover:bg-sky-700"
-                    : "text-slate-600 hover:bg-slate-100",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-bold transition-colors",
+                  active ? "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
-                {link.label}
+                <Icon className={cn("size-[18px]", active && "text-sage")} aria-hidden />
+                {item.label}
               </Link>
-            ))}
-          </nav>
-          <Button variant="secondary" onClick={logout}>
-            Logout
-          </Button>
-        </div>
-      </header>
+            );
+          })}
+        </nav>
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">{children}</main>
-
-      <nav className="fixed bottom-4 left-1/2 z-50 flex w-[min(95vw,580px)] -translate-x-1/2 gap-2 rounded-xl border border-slate-200 bg-slate-50/95 p-2 shadow-lg backdrop-blur md:hidden">
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={cn(
-              "flex-1 rounded-lg px-2 py-2 text-center text-xs font-semibold transition-colors",
-              pathname.startsWith(link.href)
-                ? "bg-sky-600 text-white"
-                : "text-slate-600",
-            )}
+        <div className="mt-auto flex items-center gap-3 rounded-xl px-2 py-2">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sage-soft font-display font-bold text-sage-strong">
+            {initial}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-bold">{userName}</span>
+          <button
+            type="button"
+            onClick={logout}
+            title="Log out"
+            className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
           >
-            {link.label}
-          </Link>
-        ))}
+            <LogOut className="size-4" aria-hidden />
+            <span className="sr-only">Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        {/* Mobile top bar */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-paper/90 px-4 py-2.5 backdrop-blur md:hidden">
+          <Brand />
+          <div className="flex items-center gap-1">
+            {NAV_ITEMS.filter((i) => i.mobile === "top").map((item) => {
+              const Icon = item.icon;
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "grid size-10 place-items-center rounded-full",
+                    active ? "bg-surface-2 text-sage" : "text-muted hover:bg-surface-2",
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden />
+                  <span className="sr-only">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:px-10 md:pb-16 md:pt-10">{children}</main>
+      </div>
+
+      {/* Mobile tab bar */}
+      <nav
+        aria-label="Main"
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface/95 px-1 pt-1.5 backdrop-blur md:hidden"
+      >
+        {NAV_ITEMS.filter((i) => i.mobile === "tab").map((item) => {
+          const Icon = item.icon;
+          const active = isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold",
+                active ? "text-sage" : "text-muted",
+              )}
+            >
+              <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+              {item.label}
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

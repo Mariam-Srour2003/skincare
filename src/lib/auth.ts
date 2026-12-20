@@ -65,7 +65,7 @@ export async function getSessionUser() {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, createdAt: true },
+      select: { id: true, email: true, name: true, timezone: true, createdAt: true },
     });
 
     return user;

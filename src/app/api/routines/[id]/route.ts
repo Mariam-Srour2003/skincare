@@ -74,15 +74,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       })),
     });
 
-    const today = new Date();
-    const resetFromDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-    await tx.dailyLog.deleteMany({
-      where: {
-        userId: auth.user.id,
-        date: { gte: resetFromDate },
-      },
-    });
-
     return tx.routine.findUniqueOrThrow({
       where: { id: nextRoutine.id },
       include: {

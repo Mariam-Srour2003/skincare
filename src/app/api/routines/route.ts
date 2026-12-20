@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       period: parsed.data.period,
       isDefault: parsed.data.isDefault ?? false,
       days: {
-        create: parsed.data.daysOfWeek.map((dayOfWeek) => ({ dayOfWeek })),
+        create: (parsed.data.isDefault ? [] : parsed.data.daysOfWeek).map((dayOfWeek) => ({ dayOfWeek })),
       },
       items: {
         create: parsed.data.items.map((item, index) => ({

@@ -19,8 +19,22 @@ function normalizeDate(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
-export async function ensureDailyLog(userId: string, inputDate: Date): Promise<DailyLog> {
+type EnsureOptions = {
+  /**
+   * The user's current day (yyyy-MM-dd). Logs for days before it are treated as
+   * history: once they exist, they are not rebuilt from today's routines.
+   */
+  todayKey?: string;
+};
+
+export async function ensureDailyLog(userId: string, inputDate: Date, options: EnsureOptions = {}): Promise<DailyLog> {
   const date = normalizeDate(inputDate);
+  const dateKey = date.toISOString().slice(0, 10);
+
+  if (options.todayKey && dateKey < options.todayKey) {
+    const frozen = await prisma.dailyLog.findUnique({ where: { userId_date: { userId, date } } });
+    if (frozen) return frozen;
+  }
 
   const dayOfWeek = getDayOfWeek(date);
 
@@ -137,8 +151,8 @@ export async function ensureDailyLog(userId: string, inputDate: Date): Promise<D
   return dailyLog;
 }
 
-export async function getDailyLogWithItems(userId: string, date: Date) {
-  const log = await ensureDailyLog(userId, date);
+export async function getDailyLogWithItems(userId: string, date: Date, options: EnsureOptions = {}) {
+  const log = await ensureDailyLog(userId, date, options);
   return prisma.dailyLog.findUniqueOrThrow({
     where: { id: log.id },
     include: {

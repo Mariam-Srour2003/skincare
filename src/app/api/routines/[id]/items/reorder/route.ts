@@ -17,6 +17,19 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
   }
 
+  const owned = await prisma.routineItem.count({
+    where: { id: { in: parsed.data.itemIds }, routineId: routine.id },
+  });
+  if (owned !== parsed.data.itemIds.length) {
+    return NextResponse.json({ error: "Some steps don't belong to this routine" }, { status: 400 });
+  }
+
+  // displayOrder is unique per routine, so move items out of the way first.
+  await prisma.routineItem.updateMany({
+    where: { routineId: routine.id },
+    data: { displayOrder: { increment: 10000 } },
+  });
+
   await prisma.$transaction(
     parsed.data.itemIds.map((itemId, index) =>
       prisma.routineItem.update({

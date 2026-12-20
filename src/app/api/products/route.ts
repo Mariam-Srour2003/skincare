@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ProductCategory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/api";
-import { productSchema } from "@/lib/validators/product";
+import { productSchema, toProductData } from "@/lib/validators/product";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 
 export async function GET(req: Request) {
@@ -52,10 +52,8 @@ export async function POST(req: Request) {
 
   const product = await prisma.product.create({
     data: {
-      ...parsed.data,
+      ...(toProductData(parsed.data) as typeof parsed.data & { openedAt: Date | null }),
       userId: auth.user.id,
-      notes: parsed.data.notes || null,
-      imageUrl: parsed.data.imageUrl || null,
       isActive: parsed.data.isActive ?? true,
     },
   });

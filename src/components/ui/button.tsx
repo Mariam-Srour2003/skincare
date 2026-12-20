@@ -2,20 +2,24 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+export const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-sky-500 text-white hover:bg-sky-600 focus-visible:ring-sky-400 shadow-md hover:shadow-lg",
-        secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:ring-slate-400 shadow-sm hover:shadow-md",
-        ghost: "hover:bg-slate-100 text-slate-700",
-        danger: "bg-rose-500 text-white hover:bg-rose-600 focus-visible:ring-rose-500 shadow-md hover:shadow-lg",
+        primary: "bg-sage text-white hover:bg-sage-strong dark:text-[#0f1714]",
+        secondary: "bg-surface-2 text-ink hover:bg-line",
+        outline: "border border-line bg-surface text-ink hover:bg-surface-2",
+        ghost: "text-muted hover:bg-surface-2 hover:text-ink",
+        danger: "bg-danger text-white hover:opacity-90 dark:text-[#1a0d0a]",
+        "danger-ghost": "text-danger hover:bg-danger-soft",
       },
       size: {
-        md: "h-10 px-4",
-        sm: "h-9 px-3 text-xs",
-        lg: "h-11 px-6 text-base",
+        md: "h-10 px-5 text-sm",
+        sm: "h-8 px-3.5 text-[13px]",
+        lg: "h-12 px-6 text-base",
+        icon: "size-10",
+        "icon-sm": "size-8",
       },
     },
     defaultVariants: {
@@ -29,6 +33,13 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {}
 
-export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button suppressHydrationWarning className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
+  return (
+    <button
+      suppressHydrationWarning
+      type={type}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  );
 }
