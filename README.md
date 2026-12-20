@@ -20,14 +20,50 @@ One thing I learned early: Copilot is very helpful, but it is not a replacement 
 
 ## What This App Does
 
-- Authentication: register, login, logout with hashed passwords and secure httpOnly session cookie
-- Product management: create, read, update, and delete products with image upload, category, time-of-use, active/inactive status, and search/filter
-- Routine management: morning and night routines, with weekday-specific routines or default fallback routines
-- Ordered steps: drag-and-drop reordering of routine items
-- Daily tracking: persistent completion state per day with a date-specific detail view
-- Dashboard: morning/night checklist, completion progress, weekly summary, and streak counter
-- History: calendar view and CSV export
-- Dark mode
+**Today**
+- Morning and night routines side by side; the one that matters right now comes first
+- Tap a step to tick it, or mark a whole routine done
+- Last 7 days at a glance, current streak and best streak
+- Two-tap skin and stress check-in
+- Reminder to add today's skin photo, and a list of products that are expiring or running low
+
+**Daily journal** (any day, past days included)
+- Skin rating, stress level, sleep, water, concerns (breakouts, dryness, redness…) and notes
+- Several progress photos or short videos per day, with area and caption
+- Photos you took earlier can be added to the right day later, or moved to another day
+- Future days show a read-only preview of what's planned
+
+**Photos**
+- All progress photos and videos by month
+- Compare any two photos side by side or with a before/after slider
+
+**Products**
+- Photo, brand, type, when to use it, key ingredients, notes
+- Recommended / not recommended / not sure, with who recommended it or why not
+- How often (every day, N days a week, or only when needed), amount per use, how to apply
+- Opened date and period-after-opening, so expiry is tracked; price and cost per use
+- Favorite, in use, running low (restock list)
+- Dated notes over time ("week 2: some purging on the chin")
+- Product page with usage in the last 4 weeks vs. planned frequency, last used, and which routines use it
+- Card or table view, with filters
+
+**Routines**
+- One everyday routine per period, plus routines for specific days (e.g. Differin nights)
+- Drag or arrow reordering, per-step instructions
+- Checks while you build: retinoid with acids, benzoyl peroxide or vitamin C; AHA with BHA; retinoid in the morning; missing or misplaced sunscreen; step order; not-recommended products; products used more often than their set frequency
+- Duplicate a routine
+- Editing a routine updates today and future days only; tracked history is kept as it was
+
+**History and insights**
+- Month calendar with completion shading, journal notes, monthly stats
+- Insights over 2 weeks, 30 or 90 days: daily consistency, skin vs. stress over time, average skin by stress / sleep / routine completion, most noted concerns, per-product consistency
+
+**Account**
+- Register, login, logout (hashed passwords, httpOnly session cookie)
+- Name, time zone (decides when your day starts), password change
+- Light, dark or match device
+- Export history as CSV or a full JSON backup
+- Installable on your phone's home screen (web app manifest)
 
 ## Tech Stack
 
@@ -39,6 +75,7 @@ One thing I learned early: Copilot is very helpful, but it is not a replacement 
 - React Hook Form
 - dnd-kit (drag and drop)
 - Sonner toasts
+- Bricolage Grotesque (self-hosted via Fontsource) and Lucide icons
 
 ## Project Structure
 
@@ -76,13 +113,25 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```bash
 npm install
 npm run prisma:generate
-npm run prisma:migrate -- --name init
+npm run prisma:migrate
 npm run prisma:seed
 npm run build
 npm run dev
 ```
 
 3. Open http://localhost:3000
+
+### Updating an existing install
+
+```bash
+npm install
+npm run prisma:migrate
+npm run dev
+```
+
+The migration only adds columns and tables, so existing products, routines and history are kept.
+Don't re-run the seed on an account you really use: it resets the demo account's products, routines and history.
+After updating, set your time zone in Settings so your day starts at your own midnight.
 
 Demo account created by seed:
 

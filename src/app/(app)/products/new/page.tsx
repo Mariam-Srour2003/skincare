@@ -1,10 +1,13 @@
 import { ProductForm } from "@/components/products/product-form";
+import { PageHeader } from "@/components/ui/page-header";
+
+export const metadata = { title: "Add product" };
 
 export default function NewProductPage() {
   return (
-    <section className="space-y-4">
-      <h1 className="section-title text-3xl">Add Product</h1>
+    <div className="space-y-8">
+      <PageHeader title="Add a product" description="Only the name, brand and type are needed. You can fill in the rest later." />
       <ProductForm />
-    </section>
+    </div>
   );
 }

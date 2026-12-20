@@ -32,6 +32,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid routine" }, { status: 400 });
   }
 
+  if (parsed.data.isDefault) {
+    // Only one everyday routine per period.
+    await prisma.routine.updateMany({
+      where: { userId: auth.user.id, period: parsed.data.period, isDefault: true, archivedAt: null },
+      data: { isDefault: false },
+    });
+  }
+
   const routine = await prisma.routine.create({
     data: {
       userId: auth.user.id,
@@ -40,7 +48,7 @@ export async function POST(req: Request) {
       period: parsed.data.period,
       isDefault: parsed.data.isDefault ?? false,
       days: {
-        create: parsed.data.daysOfWeek.map((dayOfWeek) => ({ dayOfWeek })),
+        create: (parsed.data.isDefault ? [] : parsed.data.daysOfWeek).map((dayOfWeek) => ({ dayOfWeek })),
       },
       items: {
         create: parsed.data.items.map((item, index) => ({

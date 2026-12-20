@@ -46,6 +46,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       data: { archivedAt: new Date() },
     });
 
+    if (parsed.data.isDefault) {
+      // Only one everyday routine per period.
+      await tx.routine.updateMany({
+        where: { userId: auth.user.id, period: parsed.data.period, isDefault: true, archivedAt: null },
+        data: { isDefault: false },
+      });
+    }
+
     const nextRoutine = await tx.routine.create({
       data: {
         userId: existing.userId,
@@ -72,15 +80,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         displayOrder: index + 1,
         instructions: item.instructions || null,
       })),
-    });
-
-    const today = new Date();
-    const resetFromDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-    await tx.dailyLog.deleteMany({
-      where: {
-        userId: auth.user.id,
-        date: { gte: resetFromDate },
-      },
     });
 
     return tx.routine.findUniqueOrThrow({

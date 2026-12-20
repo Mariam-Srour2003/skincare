@@ -3,18 +3,23 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/forms/auth-form";
 import { getSessionUser } from "@/lib/auth";
 
+export const metadata = { title: "Sign in" };
+
 export default async function LoginPage() {
   const user = await getSessionUser();
   if (user) redirect("/dashboard");
 
   return (
-    <div className="hero-bg flex min-h-screen items-center justify-center px-4">
-      <div className="space-y-6">
-        <AuthForm mode="login" />
-        <p className="text-center text-sm text-slate-600">
-          No account? <Link href="/register" className="font-semibold text-sky-600">Create one</Link>
-        </p>
-      </div>
-    </div>
+    <>
+      <h1 className="font-display text-4xl font-bold">Welcome back</h1>
+      <p className="mt-2 text-muted">Sign in to pick up today&apos;s routine.</p>
+      <AuthForm mode="login" />
+      <p className="mt-8 text-sm text-muted">
+        New here?{" "}
+        <Link href="/register" className="font-bold text-sage underline-offset-4 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </>
   );
 }

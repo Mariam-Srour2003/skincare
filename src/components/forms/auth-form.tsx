@@ -4,90 +4,98 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { loginSchema, registerSchema } from "@/lib/validators/auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { toast } from "sonner";
+import { Field } from "@/components/ui/field";
 
 type Mode = "login" | "register";
-
-type LoginValues = z.infer<typeof loginSchema>;
-type RegisterValues = z.infer<typeof registerSchema>;
+type Values = { name?: string; email: string; password: string };
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const schema = mode === "login" ? loginSchema : registerSchema;
+  const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<LoginValues | RegisterValues>({
-    resolver: zodResolver(schema),
+  const form = useForm<Values>({
+    resolver: zodResolver(mode === "login" ? loginSchema : registerSchema) as never,
     defaultValues: mode === "login" ? { email: "", password: "" } : { name: "", email: "", password: "" },
   });
+  const errors = form.formState.errors;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setLoading(true);
     const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+    const payload =
+      mode === "register"
+        ? { ...values, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+        : values;
 
     try {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        toast.error(data.error || "Authentication failed");
+        toast.error(data.error || (mode === "login" ? "Email or password is incorrect" : "Couldn't create the account"));
         return;
       }
 
-      toast.success(mode === "login" ? "Welcome back" : "Account created");
       router.push("/dashboard");
       router.refresh();
     } catch {
-      toast.error("Unexpected error");
+      toast.error("Couldn't reach the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   });
 
-  const nameError =
-    mode === "register" && "name" in form.formState.errors
-      ? form.formState.errors.name?.message
-      : undefined;
-
   return (
-    <Card className="w-full max-w-md p-8 bg-slate-50">
-      <h1 className="section-title text-3xl text-slate-900">{mode === "login" ? "Sign in" : "Create account"}</h1>
-      <p className="mt-2 text-sm text-slate-600">Track your routine consistency and product performance.</p>
+    <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+      {mode === "register" && (
+        <Field label="Name" htmlFor="name" error={errors.name?.message}>
+          <Input id="name" autoComplete="name" aria-invalid={Boolean(errors.name)} {...form.register("name")} />
+        </Field>
+      )}
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
-        {mode === "register" && (
-          <label className="block space-y-2">
-            <span className="text-sm font-semibold text-slate-900">Name</span>
-            <Input {...form.register("name" as const)} />
-            <p className="text-xs text-rose-500">{nameError}</p>
-          </label>
-        )}
+      <Field label="Email" htmlFor="email" error={errors.email?.message}>
+        <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} {...form.register("email")} />
+      </Field>
 
-        <label className="block space-y-2">
-          <span className="text-sm font-semibold text-slate-900">Email</span>
-          <Input type="email" {...form.register("email")} />
-          <p className="text-xs text-rose-500">{form.formState.errors.email?.message}</p>
-        </label>
+      <Field
+        label="Password"
+        htmlFor="password"
+        error={errors.password?.message}
+        hint={mode === "register" ? "At least 8 characters" : undefined}
+      >
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            aria-invalid={Boolean(errors.password)}
+            className="pr-11"
+            {...form.register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted hover:text-ink"
+          >
+            {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+            <span className="sr-only">{showPassword ? "Hide password" : "Show password"}</span>
+          </button>
+        </div>
+      </Field>
 
-        <label className="block space-y-2">
-          <span className="text-sm font-semibold text-slate-900">Password</span>
-          <Input type="password" {...form.register("password")} />
-          <p className="text-xs text-rose-500">{form.formState.errors.password?.message}</p>
-        </label>
-
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Please wait..." : mode === "login" ? "Login" : "Register"}
-        </Button>
-      </form>
-    </Card>
+      <Button type="submit" size="lg" className="w-full" disabled={loading}>
+        {loading ? "One moment…" : mode === "login" ? "Sign in" : "Create account"}
+      </Button>
+    </form>
   );
 }

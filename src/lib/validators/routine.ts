@@ -13,7 +13,10 @@ export const routineSchema = z.object({
   daysOfWeek: z.array(z.enum(DAYS_OF_WEEK)).default([]),
   period: z.enum(ROUTINE_PERIODS),
   isDefault: z.boolean().optional(),
-  items: z.array(routineItemSchema).min(1),
+  items: z.array(routineItemSchema).min(1, "Add at least one step"),
+}).refine((r) => r.isDefault || r.daysOfWeek.length > 0, {
+  message: "Pick at least one day, or use it on any day",
+  path: ["daysOfWeek"],
 });
 
 export const reorderRoutineItemsSchema = z.object({

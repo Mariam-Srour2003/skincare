@@ -1,99 +1,150 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --card: #f8fafc;
-  --primary: #0ea5e9;
-  --secondary: #f472b6;
-  --success: #10b981;
-  --error: #ef4444;
-  --warning: #f59e0b;
-  --border: #e2e8f0;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-outfit);
-  --font-serif: var(--font-fraunces);
+/*
+ * Palette
+ *  paper / surface  cool, slightly green off-white (not cream)
+ *  ink              deep green-black for text
+ *  sage             primary actions and progress
+ *  dawn             the morning routine
+ *  dusk / lavender  the night routine (a dark panel in both themes)
+ */
+:root {
+  --paper: #f4f6f3;
+  --surface: #ffffff;
+  --surface-2: #ecf1ed;
+  --line: #d9e1db;
+  --ink: #1d2824;
+  --muted: #5b6a64;
+  --sage: #3f6656;
+  --sage-strong: #2f5142;
+  --sage-soft: #dbe8e0;
+  --dawn: #e39a57;
+  --dawn-soft: #fbe9d8;
+  --dawn-ink: #8a4813;
+  --dusk: #262950;
+  --dusk-2: #333769;
+  --dusk-line: #44497f;
+  --lavender: #c6c3f7;
+  --danger: #b13f2e;
+  --danger-soft: #f7dfda;
+  --warn: #93600a;
+  --warn-soft: #f8edd2;
+  --focus: #3f6656;
+  /* Chart series, validated for colour-vision deficiency on --surface */
+  --chart-skin: #2f72b0;
+  --chart-stress: #c8692a;
+  color-scheme: light;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --muted: #94a3b8;
-  --card: #1e293b;
-  --primary: #38bdf8;
-  --secondary: #a78bfa;
-  --success: #22c55e;
-  --error: #ef4444;
-  --warning: #f59e0b;
-  --border: #334155;
+  --paper: #101513;
+  --surface: #171e1b;
+  --surface-2: #1f2824;
+  --line: #2c3833;
+  --ink: #e4ebe7;
+  --muted: #98a7a0;
+  --sage: #8fbca6;
+  --sage-strong: #a9d0bc;
+  --sage-soft: #21352c;
+  --dawn: #eeb07a;
+  --dawn-soft: #3a2a1c;
+  --dawn-ink: #f6caa0;
+  --dusk: #1b1d3c;
+  --dusk-2: #262a52;
+  --dusk-line: #383d70;
+  --lavender: #c6c3f7;
+  --danger: #ec8a79;
+  --danger-soft: #3b2220;
+  --warn: #e5b85f;
+  --warn-soft: #362b15;
+  --focus: #8fbca6;
+  --chart-skin: #5b9fdc;
+  --chart-stress: #d97c3e;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-sage: var(--sage);
+  --color-sage-strong: var(--sage-strong);
+  --color-sage-soft: var(--sage-soft);
+  --color-dawn: var(--dawn);
+  --color-dawn-soft: var(--dawn-soft);
+  --color-dawn-ink: var(--dawn-ink);
+  --color-dusk: var(--dusk);
+  --color-dusk-2: var(--dusk-2);
+  --color-dusk-line: var(--dusk-line);
+  --color-lavender: var(--lavender);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  /* One family: Bricolage at text sizes for body, tighter and narrower for display. */
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-outfit), sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  font-variation-settings: "wdth" 100;
 }
 
-.hero-bg {
-  background-image: radial-gradient(circle at 10% 10%, rgba(220, 165, 75, 0.25), transparent 35%),
-    radial-gradient(circle at 80% 20%, rgba(88, 145, 123, 0.2), transparent 35%),
-    radial-gradient(circle at 50% 90%, rgba(166, 127, 93, 0.15), transparent 35%);
-}
-
+/* Display type: Bricolage at a tight, slightly condensed setting. */
+.font-display,
 .section-title {
-  font-family: var(--font-fraunces), serif;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 48, "wdth" 92;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-/* Keep dark mode working even with light-only utility classes in components. */
-.dark .bg-white {
-  background-color: #1e293b !important;
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-.dark .bg-slate-50 {
-  background-color: #1e293b !important;
+::selection {
+  background: var(--sage-soft);
+  color: var(--ink);
 }
 
-.dark .bg-slate-50\/95 {
-  background-color: rgba(30, 41, 59, 0.95) !important;
+/* Tick-off feedback: a short pop on the checkbox only. */
+@keyframes tick-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.tick-pop {
+  animation: tick-pop 220ms ease-out;
 }
 
-.dark .bg-slate-100 {
-  background-color: #334155 !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.dark .bg-slate-200 {
-  background-color: #475569 !important;
-}
-
-.dark .text-slate-900 {
-  color: #f1f5f9 !important;
-}
-
-.dark .text-slate-700 {
-  color: #cbd5e1 !important;
-}
-
-.dark .text-slate-600,
-.dark .text-slate-500,
-.dark .text-zinc-500 {
-  color: #94a3b8 !important;
-}
-
-.dark .border-slate-200,
-.dark .border-slate-100 {
-  border-color: #334155 !important;
-}
-
-.dark .hover\:bg-slate-100:hover {
-  background-color: #334155 !important;
-}
-
-.dark .hover\:bg-slate-200:hover {
-  background-color: #475569 !important;
+/* Respect the iPhone home indicator for the bottom tab bar. */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
