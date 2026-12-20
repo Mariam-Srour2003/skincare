@@ -32,6 +32,9 @@
   --warn: #93600a;
   --warn-soft: #f8edd2;
   --focus: #3f6656;
+  /* Chart series, validated for colour-vision deficiency on --surface */
+  --chart-skin: #2f72b0;
+  --chart-stress: #c8692a;
   color-scheme: light;
 }
 
@@ -57,6 +60,8 @@
   --warn: #e5b85f;
   --warn-soft: #362b15;
   --focus: #8fbca6;
+  --chart-skin: #5b9fdc;
+  --chart-stress: #d97c3e;
   color-scheme: dark;
 }
 
