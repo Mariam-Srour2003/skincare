@@ -14,6 +14,7 @@ async function main() {
       email,
       name: "Demo User",
       passwordHash,
+      timezone: "Asia/Beirut",
     },
   });
 
@@ -105,6 +106,26 @@ async function main() {
     },
   ];
 
+  // Usage details and recommendation status, taken from the notes above.
+  const details: Record<string, Partial<{
+    keyIngredients: string;
+    frequencyPerWeek: number;
+    amountPerUse: string;
+    howToUse: string;
+    recommendation: "RECOMMENDED" | "NOT_RECOMMENDED" | "UNSURE";
+    recommendationNote: string;
+  }>> = {
+    "Hydrating Cleanser": { keyIngredients: "ceramides, hyaluronic acid", frequencyPerWeek: 7, howToUse: "Wash gently, no scrubbing.", recommendation: "RECOMMENDED", recommendationNote: "Gentle enough to use with Differin." },
+    "Fast Bright Vitamin C Face Wash": { keyIngredients: "vitamin C", recommendation: "NOT_RECOMMENDED", recommendationNote: "Too harsh: damages the skin barrier and can worsen acne and sensitivity." },
+    "Fast Bright Vitamin C Serum": { keyIngredients: "vitamin C", recommendation: "NOT_RECOMMENDED", recommendationNote: "Too irritating alongside Differin." },
+    "Hyaluronic Acid 2% + B5": { keyIngredients: "hyaluronic acid, panthenol (B5)", frequencyPerWeek: 7, amountPerUse: "2–3 drops", howToUse: "Apply on slightly damp skin.", recommendation: "RECOMMENDED" },
+    "Niacinamide 10% + Zinc 1%": { keyIngredients: "niacinamide 10%, zinc PCA 1%", frequencyPerWeek: 7, recommendation: "RECOMMENDED" },
+    "Moisturising Cream": { keyIngredients: "ceramides, hyaluronic acid", frequencyPerWeek: 7, amountPerUse: "Small amount", howToUse: "Morning and night. Reapply whenever skin feels dry.", recommendation: "RECOMMENDED" },
+    "Anthelios UVMune 400 SPF50+": { keyIngredients: "SPF 50+ UV filters", frequencyPerWeek: 7, amountPerUse: "Two finger lengths", howToUse: "Last step every morning. Reapply when going out in the sun.", recommendation: "RECOMMENDED" },
+    "Daily Sun Cream SPF50": { keyIngredients: "SPF 50 UV filters", recommendation: "NOT_RECOMMENDED", recommendationNote: "Heavier; may clog pores compared to La Roche-Posay." },
+    "Adapalene 0.1%": { keyIngredients: "adapalene 0.1%", frequencyPerWeek: 3, amountPerUse: "Pea-sized", howToUse: "Wait 10–15 minutes after cleansing, apply to dry skin, then moisturize.", recommendation: "RECOMMENDED" },
+  };
+
   for (const productInput of productData) {
     await prisma.product.create({
       data: {
@@ -116,6 +137,7 @@ async function main() {
         notes: productInput.notes,
         imageUrl: productInput.imageUrl,
         isActive: productInput.isActive,
+        ...details[productInput.name],
       },
     });
   }
